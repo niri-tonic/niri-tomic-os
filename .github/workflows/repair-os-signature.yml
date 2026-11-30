@@ -6,7 +6,7 @@ permissions:
 jobs:
   repair:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       OS_INDEX: ghcr.io/niri-tonic/niri-tomic-os@sha256:e921e3e7a1df53b83bcc50e2e5ca80ef0b60e11212157c4698e2d41fdf5b98fb
     steps:
