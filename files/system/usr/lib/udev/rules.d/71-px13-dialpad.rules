@@ -1,0 +1,2 @@
+# After input_id, before the seat ACLs in 73-seat-late.rules.
+SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TOUCHPAD}=="1", ATTRS{name}=="ASCF1A03:00 2808:0357 Touchpad", ATTRS{phys}=="i2c-ASCF1A03:00", SYMLINK+="input/px13-dialpad", TAG+="uaccess"

@@ -1,0 +1,13 @@
+polkit.addRule(function(action, subject) {
+    if (action.id !== "org.freedesktop.systemd1.manage-units" ||
+        action.lookup("verb") !== "start" ||
+        ["px13-dialpad-led@on.service", "px13-dialpad-led@off.service"].indexOf(action.lookup("unit")) < 0)
+        return;
+
+    // A systemd user service belongs to the user manager, not a login session.
+    // Authorize its owner only while that account is active on the built-in seat.
+    var session = polkit.spawn(["/usr/bin/loginctl", "show-seat", "seat0", "-p", "ActiveSession", "--value"]).trim();
+    if (/^[a-zA-Z0-9]+$/.test(session) && subject.user ===
+        polkit.spawn(["/usr/bin/loginctl", "show-session", session, "-p", "Name", "--value"]).trim())
+        return polkit.Result.YES;
+});

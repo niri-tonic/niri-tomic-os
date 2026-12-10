@@ -41,6 +41,8 @@ modules:
         - gcc
         - gcc-c++
         - brightnessctl
+        - python3-libevdev
+        - i2c-tools
         - libsecret
         - timg
         - fcitx5

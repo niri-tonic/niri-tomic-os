@@ -1,0 +1,12 @@
+[Unit]
+Description=Set the ProArt PX13 DialPad indicator (%i)
+ConditionPathExists=/dev/input/px13-dialpad
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash /usr/libexec/px13-dialpad-led %i
+TimeoutStartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
