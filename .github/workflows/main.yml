@@ -28,7 +28,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: plan
-        uses: tdesaules/github-actions/workflow/plan-atomic-release@be037a8ee89b4431dde66fe72c482b5e9c66d137 # 1.9.0
+        uses: tdesaules/github-actions/workflow/plan-atomic-release@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
         with:
           event: ${{ github.event_name }}
           ref: ${{ github.ref }}
@@ -54,7 +54,7 @@ jobs:
           ref: ${{ needs.check.outputs.source_sha }}
           persist-credentials: false
       - if: matrix.id == 'actionlint'
-        uses: tdesaules/github-actions/lint/actionlint@be037a8ee89b4431dde66fe72c482b5e9c66d137 # 1.9.0
+        uses: tdesaules/github-actions/lint/actionlint@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
         with:
           files: ${{ toJSON(matrix.files) }}
       - if: matrix.id == 'yaml'
