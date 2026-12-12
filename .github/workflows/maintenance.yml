@@ -71,7 +71,7 @@ jobs:
         if: ${{ !cancelled() && steps.plan.outcome == 'success' && steps.sbom_amd64.outcome == 'success' }}
         timeout-minutes: 15
         continue-on-error: true
-        uses: tdesaules/github-actions/oci/test-vulnerabilities@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
+        uses: tdesaules/github-actions/security/test-vulnerabilities@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
         with:
           sbom: .build/security/amd64/sbom.spdx.json
           fail-on: none
@@ -101,7 +101,7 @@ jobs:
         if: ${{ !cancelled() && steps.plan.outcome == 'success' && steps.sbom_arm64.outcome == 'success' }}
         timeout-minutes: 15
         continue-on-error: true
-        uses: tdesaules/github-actions/oci/test-vulnerabilities@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
+        uses: tdesaules/github-actions/security/test-vulnerabilities@676d6f6308678ec465bf011eaadc82afc6b989ac # 1.10.0
         with:
           sbom: .build/security/arm64/sbom.spdx.json
           fail-on: none
