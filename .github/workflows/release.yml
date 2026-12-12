@@ -1,11 +1,6 @@
 name: release
 on:
   workflow_dispatch:
-    inputs:
-      first-release:
-        description: Explicitly select the first official 1.0.0 release
-        type: boolean
-        default: false
   push:
     tags: ['**']
 permissions:
@@ -39,7 +34,6 @@ jobs:
           event: ${{ github.event_name }}
           ref: ${{ github.ref }}
           repository: ${{ github.repository }}
-          initial-release: ${{ inputs.first-release || false }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ format('{0}-{1}-{2}', steps.plan.outputs.plan_artifact, github.run_id, github.run_attempt) }}

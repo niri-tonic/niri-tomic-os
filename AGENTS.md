@@ -73,4 +73,4 @@ AMD64 installer media.
 - Actions are pinned to the published `tdesaules/github-actions` catalog. The Atomic BuildKit action has an explicitly approved runner-socket exception; Lorax has a separate same-image privileged-worker exception. Do not extend either to unrelated operations.
 - OS images support AMD64 and ARM64; installer output supports AMD64 only. OS and installer are published to GHCR with immutable references in release evidence.
 - Use organization `BOT_APP_ID` / `BOT_APP_PRIVATE_KEY` for job-local App tokens and `SIGNING_SECRET` for Cosign. Security findings/errors remain advisory; construction, functional qualification and artifact integrity remain blocking.
-- The first official release requires explicit `first-release`; subsequent versions follow Conventional Commits. See `docs/release-ci.md` for retries and retention.
+- Dispatch `release` from `main` without inputs. Versions follow Conventional Commits. See `docs/release-ci.md` for retries and retention.

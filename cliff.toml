@@ -1,6 +1,5 @@
 # The catalog planner enforces bump/no-bump independently of note filtering:
 # feat -> minor; fix/perf -> patch; breaking -> major (minor before 1.0.0).
-# Initial development stays 0.1.0 until explicit first-release selects 1.0.0.
 [changelog]
 header = """# Changelog
 

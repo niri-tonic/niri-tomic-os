@@ -70,8 +70,7 @@ receipt are transferred to a separate test job.
 
 ## Release preparation and tag verification
 
-From `main`, dispatch **release**. For the first official release, explicitly
-enable `first-release` to select `1.0.0`. Later versions follow Conventional
+From `main`, dispatch **release** with no inputs. Versions follow Conventional
 Commits: features are minor, fixes/performance changes patch, breaking changes
 major. A routine-only change is a successful no-op.
 
