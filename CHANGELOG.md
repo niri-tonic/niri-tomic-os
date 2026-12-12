@@ -4,6 +4,26 @@ All notable changes are documented here using Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-12
+
+### Added
+
+- expose the ProArt PX13 DialPad to the active seat
+
+### Fixed
+
+- report complete production SBOMs accurately
+
+- add rpm-ostree compatible OS signatures
+
+- select legacy signing mode explicitly
+
+- use the Ubuntu 26.04 planner and workflow linter
+
+- use the published vulnerability scanner path
+
+[1.1.0]: https://github.com/niri-tonic/niri-tomic-os/compare/1.0.2...1.1.0
+
 ## [1.0.2] - 2026-11-17
 
 ### Fixed
