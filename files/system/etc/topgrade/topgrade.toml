@@ -1,8 +1,7 @@
 [misc]
 assume_yes = true
 cleanup = true
-no_self_update = true
-disable = ["chezmoi","firmware"]
+disable = ["self_update","chezmoi","firmware"]
 
 [commands]
 "Chezmoi" = "/usr/bin/chezmoi update --force --refresh-externals"
