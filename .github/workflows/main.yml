@@ -32,7 +32,8 @@ jobs:
         with:
           event: ${{ github.event_name }}
           ref: ${{ github.ref }}
-          before: ${{ github.event.before }}
+          # A force-push can orphan the previous tip. Request a full plan instead.
+          before: ${{ github.event.forced && '0000000000000000000000000000000000000000' || github.event.before }}
           repository: ${{ github.repository }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
