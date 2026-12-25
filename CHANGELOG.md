@@ -4,6 +4,18 @@ All notable changes are documented here using Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-25
+
+### Fixed
+
+- disable self updates using the v18 step name
+
+- run full qualification after force pushes
+
+- exclude the private dotfiles URL from public link checks
+
+[1.1.1]: https://github.com/niri-tonic/niri-tomic-os/compare/1.1.0...1.1.1
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
