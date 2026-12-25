@@ -1,3 +1,6 @@
-# Fedora's wiki uses a browser challenge and rejects the hosted link checker.
-# Exclude this exact historical reference rather than accepting all HTTP 403s.
-exclude = ['^https://fedoraproject\.org/wiki/Changes/OstreeNativeContainerStable$']
+exclude = [
+    # Fedora's wiki challenges the hosted link checker.
+    '^https://fedoraproject\.org/wiki/Changes/OstreeNativeContainerStable$',
+    # GitHub returns 404 for anonymous requests to the private dotfiles repository.
+    '^https://github\.com/tdesaules/chez-moi$',
+]
