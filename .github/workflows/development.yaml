@@ -1,0 +1,124 @@
+name: development
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
+on:
+  push:
+    branches: ['**']
+    tags: ['**']
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref_type == 'tag' && 'atomic-publication' || format('development-{0}', github.ref) }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+jobs:
+  check:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    outputs:
+      target: ${{ steps.plan.outputs.target }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      lint: ${{ steps.plan.outputs.lint }}
+      has-lint: ${{ steps.plan.outputs.has-lint }}
+      os: ${{ steps.plan.outputs.os }}
+      iso: ${{ steps.plan.outputs.iso }}
+    steps:
+      - id: plan
+        uses: tdesaules/github-actions/composites/atomic/check@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+  lint:
+    needs: [check]
+    if: ${{ !cancelled() && needs.check.result == 'success' && needs.check.outputs.has-lint == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: tdesaules/github-actions/composites/lint@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          target: ${{ needs.check.outputs.target }}
+          lint: ${{ needs.check.outputs.lint }}
+  os:
+    needs: [check, lint]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          needs.check.outputs.os == 'true' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-26.04-arm' || 'ubuntu-26.04' }}
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: tdesaules/github-actions/composites/atomic/os@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          source: ${{ needs.check.outputs.target }}
+          version: ${{ needs.check.outputs.version }}
+          arch: ${{ matrix.arch }}
+  iso:
+    needs: [check, lint, os]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          needs.check.outputs.os == 'true' && needs.os.result == 'success' &&
+          needs.check.outputs.iso == 'true' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.media.outputs.artifact-id }}
+    steps:
+      - id: media
+        uses: tdesaules/github-actions/composites/atomic/iso@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          source: ${{ needs.check.outputs.target }}
+          version: ${{ needs.check.outputs.version }}
+  publish:
+    needs: [check, lint, os, iso]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          needs.check.outputs.os == 'true' && needs.os.result == 'success' &&
+          needs.check.outputs.iso == 'true' && needs.iso.result == 'success' &&
+          github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.outputs.tag == github.ref_name }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+      packages: write
+    outputs:
+      publication-id: ${{ steps.registry.outputs.publication-id }}
+    steps:
+      - id: registry
+        uses: tdesaules/github-actions/composites/atomic/publish@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          iso-id: ${{ needs.iso.outputs.artifact-id }}
+          signing-key: ${{ secrets.SIGNING_SECRET }}
+  release:
+    needs: [check, lint, os, iso, publish]
+    if: >-
+      ${{ !cancelled() && needs.check.result == 'success' &&
+          ((needs.check.outputs.has-lint == 'true' && needs.lint.result == 'success') ||
+           (needs.check.outputs.has-lint == 'false' && needs.lint.result == 'skipped')) &&
+          needs.check.outputs.os == 'true' && needs.os.result == 'success' &&
+          needs.check.outputs.iso == 'true' && needs.iso.result == 'success' &&
+          github.event_name == 'push' && github.ref_type == 'tag' &&
+          needs.check.outputs.tag == github.ref_name && needs.publish.result == 'success' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+      packages: read
+      id-token: write
+    steps:
+      - uses: tdesaules/github-actions/composites/atomic/release@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          publication-id: ${{ needs.publish.outputs.publication-id }}
