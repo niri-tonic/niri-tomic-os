@@ -1,0 +1,21 @@
+name: maintenance
+run-name: '(${{ github.ref_type }}/${{ github.ref_name }}): ${{ github.workflow }}'
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 6 * * 1'
+permissions:
+  contents: read
+concurrency:
+  group: atomic-maintenance
+  cancel-in-progress: false
+jobs:
+  maintenance:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 120
+    steps:
+      - uses: tdesaules/github-actions/composites/atomic/maintenance@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        with:
+          app-id: ${{ vars.BOT_APP_ID }}
+          private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
+          link-config: lychee.toml
