@@ -1,4 +1,4 @@
-# niri-tomic-os &nbsp; [![main](https://github.com/niri-tonic/niri-tomic-os/actions/workflows/main.yml/badge.svg)](https://github.com/niri-tonic/niri-tomic-os/actions/workflows/main.yml)
+# niri-tomic-os &nbsp; [![development](https://github.com/niri-tonic/niri-tomic-os/actions/workflows/development.yaml/badge.svg)](https://github.com/niri-tonic/niri-tomic-os/actions/workflows/development.yaml)
 
 **Niri Tonic OS** is a personal immutable [Fedora Atomic](https://fedoraproject.org/atomic-desktops/) desktop image, built with [BlueBuild](https://blue-build.org) on top of the [Fedora OSTree Desktops](https://quay.io/repository/fedora-ostree-desktops/base-atomic) `base-atomic` image (Fedora 45).
 
@@ -125,18 +125,17 @@ cosign verify --key cosign.pub ghcr.io/niri-tonic/niri-tomic-os
 
 ## Builds
 
-- `main.yml`: branch-push checks, selected native AMD64/ARM64 builds and tests.
-- `release.yml`: main-only manual preparation, then stable tag verification and
-  GitHub Release publication. Tags retest published artifacts without rebuilding.
-- `maintenance.yml`: scheduled dependency updates, advisory rescans and link
-  checks; main-only manual execution supports a Renovate dry-run.
+- `development.yaml` checks pushes and qualifies selected native AMD64/ARM64
+  OS archives and AMD64 installer media. Only validated stable tags publish.
+- `release.yaml` prepares the changelog and annotated tag on manual dispatch
+  from `main`. The tag push starts a fresh qualification.
+- `maintenance.yaml` runs scheduled dependency updates, advisory rescans and
+  external link checks. Manual runs on `main` use Renovate dry-run mode.
 
 Publication is explicit, never nightly. Actions are pinned to the qualified
-[`tdesaules/github-actions` 1.8.0](https://github.com/tdesaules/github-actions/releases/tag/1.8.0)
+[`tdesaules/github-actions` 1.21.0](https://github.com/tdesaules/github-actions/releases/tag/1.21.0)
 catalog. The OS builder uses the approved Atomic-only BuildKit exception; ISO
 construction uses the separate Lorax-only privileged worker.
-The security-summary helper is pinned to the qualified 1.8.1 correction for
-complete SBOMs larger than 32 MiB; other action references retain 1.8.0.
 
 CI uses `vars.BOT_APP_ID` and `secrets.BOT_APP_PRIVATE_KEY` from the shared
 repository-scoped GitHub App, plus `SIGNING_SECRET` paired with `cosign.pub`.

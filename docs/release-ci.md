@@ -1,10 +1,7 @@
 # Explicit OS and installer releases
 
-The workflows use catalog 1.8.0 at
-`211bdb660789b484f8af7d086ad216fad9e4da08`. This includes digest-preserving zstd
-index publication and complete source-bound rootfs SBOM generation.
-The summary helper uses catalog 1.8.1 at
-`816accfb927cf1da23bbf5be51efa6f0a0639b38` to stream complete large SBOM reports.
+The workflows use the [1.21.0 catalog](https://github.com/tdesaules/github-actions/releases/tag/1.21.0)
+at `a17c97fd26a28e0300be1e4e3412fcbcef0530a8`.
 The first finalized OS release is
 [1.0.2](https://github.com/niri-tonic/niri-tomic-os/releases/tag/1.0.2).
 Its [pilot guide](pilot-fedora45-1.0.2.md) records the exact published digests.
@@ -63,10 +60,14 @@ Its [pilot guide](pilot-fedora45-1.0.2.md) records the exact published digests.
 
 ## Development
 
-Pushes run applicable source checks and native AMD64/ARM64 OS qualification.
-They do not publish production channels. A generated Containerfile is built with
-the dedicated Atomic BuildKit action. The exact archive and its source-bound
-receipt are transferred to a separate test job.
+`development.yaml` validates commit scopes and workflow dependencies. Branches
+select work from the net push diff; `main` and tags lint all tracked inputs.
+Local links are checked offline using `lychee-offline.toml`. A new branch uses
+the merge base with `main`. A missing nonzero push base fails validation.
+
+The `os` job builds and tests the exact archive on each native architecture.
+After both succeed, `iso` downloads the tested AMD64 archive and checks the
+installer and its embedded OCI manifests. Branch runs cannot publish.
 
 ## Release preparation and tag verification
 
@@ -74,28 +75,23 @@ From `main`, dispatch **release** with no inputs. Versions follow Conventional
 Commits: features are minor, fixes/performance changes patch, breaking changes
 major. A routine-only change is a successful no-op.
 
-Preparation builds both native OS archives and an AMD64 ISO containing the exact
-AMD64 archive. Qualification verifies userspace, media integrity and embedded OCI
-identity. The release job verifies the complete bundle before publishing the OS
-index and installer OCI artifact. A job-local App token atomically advances
-`main` and creates the annotated version tag with generated release evidence.
+Preparation uses a job-local App token to atomically advance `main` with a
+changelog-only commit and create the annotated version tag.
 
-The tag workflow downloads the immutable published objects and qualifies them
-again without rebuilding. It then publishes the GitHub Release and promotes
-`:45` and `:latest` for the newest stable version. Older stable releases do not
-move those channels. Fedora's major version stays 45; Git release SemVer is a
-separate identity.
+The tag push starts fresh OS and installer qualification. `publish` verifies
+the receipts, publishes the tested artifacts to GHCR and promotes `:45` and
+`:latest` only for the newest stable version. `release` independently verifies
+the immutable references and attaches evidence to the GitHub Release.
 
-ISO tar-export checksums may differ after a registry round-trip. Tag verification
-compares native manifests while retaining the original AMD64 archive checksum in
-the ISO build receipt. The original ISO receipt travels with the ISO and checksum
-sidecar and is never replaced by a fabricated tag-time build receipt.
+Use `release-evidence.json` from the GitHub Release for current digests and
+checksums. `.github/atomic-release.json` records the historical 1.1.1 release.
 
 ## Maintenance and credentials
 
-Dispatch **maintenance** on `main` with `dry-run: true` to test App access and
-Renovate extraction first. Scheduled maintenance performs real dependency
-updates. Fedora remains constrained to version 45 in Renovate.
+Dispatch **maintenance** on `main` without inputs to test App access and
+Renovate extraction. Scheduled maintenance performs real dependency updates.
+Only maintenance checks external links, using `lychee.toml`. Fedora remains
+constrained to version 45 in Renovate.
 
 The organization must expose `BOT_APP_ID` and `BOT_APP_PRIVATE_KEY` to this
 repository and install the App with the required repository permissions.
@@ -107,8 +103,8 @@ repository variables and `GIST_TOKEN` are not consumed by these workflows.
 
 ## Evidence and retries
 
-Candidate artifacts expire after seven days. Advisory reports are retained for
-30 days in development/maintenance and 90 days for releases.
+Qualified OS and installer transfers expire after seven days. Native OS
+security reports are retained for 90 days and maintenance reports for 30 days.
 Failed-job reruns may reuse successful producer artifacts only from the same
 workflow run, source and compatible attempt. Missing or expired required
 artifacts require rerunning their producers. Publication failures are blocking.
