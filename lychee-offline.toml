@@ -1,0 +1,3 @@
+# Only maintenance contacts external hosts.
+offline = true
+include_mail = false
