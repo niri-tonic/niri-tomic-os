@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:
-      - uses: tdesaules/github-actions/composites/atomic/release-prepare@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+      - uses: tdesaules/github-actions/composites/atomic/release-prepare@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           app-id: ${{ vars.BOT_APP_ID }}
           private-key: ${{ secrets.BOT_APP_PRIVATE_KEY }}
