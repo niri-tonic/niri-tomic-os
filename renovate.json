@@ -9,7 +9,9 @@
     {
       "customType": "regex",
       "managerFilePatterns": ["/^recipes/recipe\\.yml$/"],
-      "matchStrings": ["base-image:\\s*(?<depName>\\S+)\\s+image-version:\\s*(?<currentValue>45)\\b"],
+      "matchStrings": [
+        "base-image:\\s*(?<depName>\\S+)\\s+image-version:\\s*(?<currentValue>45)@(?<currentDigest>sha256:[a-f0-9]{64})\\b"
+      ],
       "datasourceTemplate": "docker"
     }
   ],
@@ -18,11 +20,18 @@
       "description": "Fedora 45 is an explicit compatibility boundary.",
       "matchDatasources": ["docker"],
       "matchPackageNames": [
-        "quay.io/fedora-ostree-desktops/base-atomic",
         "quay.io/fedora/fedora",
         "quay.io/fedora/fedora-minimal"
       ],
       "allowedVersions": "/^45(?:[.-].*)?$/"
+    },
+    {
+      "description": "Track the Fedora 45 multi-platform index, including kernel updates.",
+      "matchPackageNames": ["quay.io/fedora-ostree-desktops/base-atomic"],
+      "allowedVersions": "/^45$/",
+      "branchTopic": "fedora-45-from-{{replace '^sha256:(.{12}).*' '$1' currentDigest}}",
+      "semanticCommits": "enabled",
+      "semanticCommitScope": "deps"
     },
     {
       "description": "Review catalog API, both native platforms and Lorax compatibility.",
