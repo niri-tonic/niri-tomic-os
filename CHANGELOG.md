@@ -4,6 +4,16 @@ All notable changes are documented here using Keep a Changelog.
 
 ## [Unreleased]
 
+## [1.1.2] - 2027-01-01
+
+### Fixed
+
+- isolate Renovate branches by installed catalog version
+
+- track the Fedora 45 base image digest with Renovate
+
+[1.1.2]: https://github.com/niri-tonic/niri-tomic-os/compare/1.1.1...1.1.2
+
 ## [1.1.1] - 2026-12-25
 
 ### Fixed
