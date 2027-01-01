@@ -29,6 +29,9 @@
       "matchManagers": ["github-actions"],
       "matchPackageNames": ["tdesaules/github-actions"],
       "groupName": "qualified CI catalog",
+      "group": {
+        "branchTopic": "{{{groupSlug}}}-from-{{{currentValue}}}"
+      },
       "automerge": false
     }
   ]
