@@ -2,7 +2,7 @@
 name: niri-tomic-os
 description: This is my personal Fedora Atomic image with Greetd, Niri and DankLinux with Nord Theme style.
 base-image: quay.io/fedora-ostree-desktops/base-atomic
-image-version: 45
+image-version: 45@sha256:0d2fb4df09438571fa5cd973a4086281f214fec8f206481544fb91aa437289a0
 platforms:
   - linux/amd64
   - linux/arm64
