@@ -23,14 +23,14 @@ jobs:
       iso: ${{ steps.plan.outputs.iso }}
     steps:
       - id: plan
-        uses: tdesaules/github-actions/composites/atomic/check@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        uses: tdesaules/github-actions/composites/atomic/check@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
   lint:
     needs: [check]
     if: ${{ !cancelled() && needs.check.result == 'success' && needs.check.outputs.has-lint == 'true' }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
-      - uses: tdesaules/github-actions/composites/lint@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+      - uses: tdesaules/github-actions/composites/lint@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           target: ${{ needs.check.outputs.target }}
           lint: ${{ needs.check.outputs.lint }}
@@ -51,7 +51,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: tdesaules/github-actions/composites/atomic/os@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+      - uses: tdesaules/github-actions/composites/atomic/os@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           source: ${{ needs.check.outputs.target }}
           version: ${{ needs.check.outputs.version }}
@@ -73,7 +73,7 @@ jobs:
       artifact-id: ${{ steps.media.outputs.artifact-id }}
     steps:
       - id: media
-        uses: tdesaules/github-actions/composites/atomic/iso@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        uses: tdesaules/github-actions/composites/atomic/iso@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           source: ${{ needs.check.outputs.target }}
           version: ${{ needs.check.outputs.version }}
@@ -97,7 +97,7 @@ jobs:
       publication-id: ${{ steps.registry.outputs.publication-id }}
     steps:
       - id: registry
-        uses: tdesaules/github-actions/composites/atomic/publish@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+        uses: tdesaules/github-actions/composites/atomic/publish@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           iso-id: ${{ needs.iso.outputs.artifact-id }}
           signing-key: ${{ secrets.SIGNING_SECRET }}
@@ -119,6 +119,6 @@ jobs:
       packages: read
       id-token: write
     steps:
-      - uses: tdesaules/github-actions/composites/atomic/release@a17c97fd26a28e0300be1e4e3412fcbcef0530a8 # 1.21.0
+      - uses: tdesaules/github-actions/composites/atomic/release@67aa63cd9c5096b6c7c3cec230d1d1f3b6883460 # 1.21.1
         with:
           publication-id: ${{ needs.publish.outputs.publication-id }}
